@@ -108,4 +108,18 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(store.standingGoal, StandingGoal.defaultGoal)
         XCTAssertEqual(store.reminderInterval, ReminderInterval.defaultInterval)
     }
+
+    func testQuietHoursDefaultToOnAndPersistChanges() {
+        let suite = "SettingsStoreTests.quietHours"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        let store = SettingsStore(defaults: defaults)
+        XCTAssertEqual(store.quietHours, .defaultHours)
+
+        let changed = QuietHours(isEnabled: false, startMinute: 0, endMinute: 7 * 60 + 30)
+        store.quietHours = changed
+
+        XCTAssertEqual(SettingsStore(defaults: defaults).quietHours, changed)
+        defaults.removePersistentDomain(forName: suite)
+    }
 }

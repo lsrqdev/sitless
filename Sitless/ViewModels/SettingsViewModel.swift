@@ -22,6 +22,13 @@ final class SettingsViewModel {
         }
     }
 
+    var quietHours: QuietHours {
+        didSet {
+            guard quietHours != oldValue else { return }
+            store.quietHours = quietHours
+        }
+    }
+
     /// What the Apple Health row reports. `connected` means the Health prompt has been answered —
     /// Apple never tells an app whether a read was granted, so that is as much as can honestly be
     /// claimed.
@@ -44,6 +51,7 @@ final class SettingsViewModel {
         self.healthData = healthData
         self.standingGoal = store.standingGoal
         self.reminderInterval = store.reminderInterval
+        self.quietHours = store.quietHours
     }
 
     func loadHealthConnection() async {

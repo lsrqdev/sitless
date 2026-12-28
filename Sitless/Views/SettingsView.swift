@@ -28,6 +28,16 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Quiet hours", isOn: $viewModel.quietHours.isEnabled)
+                    if viewModel.quietHours.isEnabled {
+                        DatePicker("From", selection: timeOfDay($viewModel.quietHours.startMinute), displayedComponents: .hourAndMinute)
+                        DatePicker("To", selection: timeOfDay($viewModel.quietHours.endMinute), displayedComponents: .hourAndMinute)
+                    }
+                } footer: {
+                    Text("No inactivity reminders during these hours.")
+                }
+
+                Section {
                     LabeledContent("Apple Health") {
                         switch viewModel.healthConnection {
                         case .connected:
@@ -59,6 +69,20 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .task { await viewModel.loadHealthConnection() }
         }
+    }
+
+    /// Presents minutes-after-midnight as the `Date` a `DatePicker` needs.
+    private func timeOfDay(_ minute: Binding<Int>) -> Binding<Date> {
+        let calendar = Calendar.current
+        return Binding(
+            get: {
+                calendar.date(bySettingHour: minute.wrappedValue / 60, minute: minute.wrappedValue % 60, second: 0, of: Date()) ?? Date()
+            },
+            set: {
+                let parts = calendar.dateComponents([.hour, .minute], from: $0)
+                minute.wrappedValue = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+            }
+        )
     }
 
     private func statusText(_ text: LocalizedStringKey, isConnected: Bool) -> some View {

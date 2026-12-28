@@ -101,9 +101,11 @@ This is best-effort, and deliberately conservative in one direction:
 Sitless can remind you to change position after a period of inactivity (Settings → Inactivity
 reminder). It's implemented as a single rescheduling local notification: every time HealthKit
 reports new standing activity, Sitless cancels the pending reminder and schedules a new one
-`interval` minutes out, unless you're currently asleep, in a workout, likely driving, or your
-watch isn't on your wrist (inferred from heart-rate recency, using a more generous silence
-threshold than the one above, because data reaching the iPhone from the watch can lag by minutes).
+`interval` minutes out. If you're currently asleep, in a workout, likely driving, or your watch
+isn't on your wrist (inferred from heart-rate recency, using a more generous silence threshold
+than the one above, because data reaching the iPhone from the watch can lag by minutes), the
+reminder is delayed by a further 30 minutes. One that would land in quiet hours (22:00–08:00 by
+default) moves to one interval after they end.
 
 iOS and watchOS give apps no supported way to run code continuously in the background to re-check
 these conditions in the final seconds before a notification fires, and HealthKit's background
@@ -115,7 +117,7 @@ is (re)scheduled, not at the moment it's about to appear, so:
   triggering HealthKit update depends on the OS's background-delivery scheduler rather than a
   continuous timer.
 - If you fall asleep, start a workout, or start driving between the last reschedule and the
-  reminder's fire time, the reminder can still appear — Sitless re-evaluates suppression on
+  reminder's fire time, the reminder can still appear — Sitless re-evaluates these conditions on
   every new signal it receives, but it cannot guarantee a check happens in the exact instant
   before delivery.
 - Workout detection relies on HealthKit's own workout samples, which are committed once a

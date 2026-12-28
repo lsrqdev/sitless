@@ -1,5 +1,6 @@
 import Foundation
 import HealthKit
+import os
 
 public enum HealthKitManagerError: Error {
     case unavailable
@@ -9,6 +10,7 @@ public enum HealthKitManagerError: Error {
 /// All queries are bounded to the caller's `DateInterval` (R9) — never an unbounded full-database query.
 public final class HealthKitManager: HealthDataProviding, @unchecked Sendable {
     private let healthStore = HKHealthStore()
+    private static let logger = Logger(subsystem: "com.sitless.app", category: "HealthKit")
 
     // Apple system-defined identifiers — always resolvable on supported OS versions.
     private static let standTimeType = HKObjectType.quantityType(forIdentifier: .appleStandTime)!
@@ -187,13 +189,26 @@ public final class HealthKitManager: HealthDataProviding, @unchecked Sendable {
         )
     }
 
-    public func observeChanges(_ handler: @escaping @Sendable () -> Void) {
-        let query = HKObserverQuery(sampleType: Self.standTimeType, predicate: nil) { _, completionHandler, _ in
-            handler()
-            completionHandler()
+    public func observeChanges(_ handler: @escaping @Sendable () async -> Void) {
+        let query = HKObserverQuery(sampleType: Self.standTimeType, predicate: nil) { _, completionHandler, error in
+            if let error {
+                Self.logger.error("Stand time observer failed: \(error.localizedDescription, privacy: .public)")
+                completionHandler()
+                return
+            }
+            // HealthKit's completion handler predates `Sendable`; it is called exactly once.
+            nonisolated(unsafe) let finish = completionHandler
+            Task {
+                await handler()
+                finish()
+            }
         }
         healthStore.execute(query)
-        healthStore.enableBackgroundDelivery(for: Self.standTimeType, frequency: .immediate) { _, _ in }
+        healthStore.enableBackgroundDelivery(for: Self.standTimeType, frequency: .immediate) { _, error in
+            if let error {
+                Self.logger.error("Background delivery not enabled: \(error.localizedDescription, privacy: .public)")
+            }
+        }
     }
 
     public func isInActiveWorkout(asOf now: Date) async throws -> Bool {

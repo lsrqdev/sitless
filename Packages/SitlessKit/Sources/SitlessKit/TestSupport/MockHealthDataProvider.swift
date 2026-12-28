@@ -24,7 +24,7 @@ public final class MockHealthDataProvider: HealthDataProviding, @unchecked Senda
     public private(set) var requestAuthorizationCallCount = 0
     /// The handler most recently passed to `observeChanges(_:)`, if any. Tests use
     /// `simulateChange()` to invoke it rather than reaching into this directly.
-    public private(set) var observeChangesHandler: (@Sendable () -> Void)?
+    public private(set) var observeChangesHandler: (@Sendable () async -> Void)?
 
     public init(
         authorizationState: HealthAuthorizationState = .notDetermined,
@@ -92,7 +92,7 @@ public final class MockHealthDataProvider: HealthDataProviding, @unchecked Senda
         try rawDiagnosticsResult.get()
     }
 
-    public func observeChanges(_ handler: @escaping @Sendable () -> Void) {
+    public func observeChanges(_ handler: @escaping @Sendable () async -> Void) {
         observeChangesHandler = handler
     }
 
@@ -102,7 +102,7 @@ public final class MockHealthDataProvider: HealthDataProviding, @unchecked Senda
 
     /// Test helper: simulates HealthKit reporting new standing data, invoking the handler passed
     /// to `observeChanges(_:)` if one was registered.
-    public func simulateChange() {
-        observeChangesHandler?()
+    public func simulateChange() async {
+        await observeChangesHandler?()
     }
 }

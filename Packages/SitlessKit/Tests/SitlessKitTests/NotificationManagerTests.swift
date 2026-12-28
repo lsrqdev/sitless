@@ -67,82 +67,53 @@ final class NotificationManagerTests: XCTestCase {
         XCTAssertTrue(center.addedRequests.isEmpty)
     }
 
-    func testSuppressesDuringSleep() {
+    func testEverySuppressingConditionDelaysInsteadOfDropping() {
+        let now = date(hour: 12)
+        let snapshots = [
+            SuppressionSnapshot(isAsleep: true),
+            SuppressionSnapshot(isInWorkout: true),
+            SuppressionSnapshot(isLikelyDriving: true),
+            SuppressionSnapshot(isOffWrist: true)
+        ]
+        for snapshot in snapshots {
+            let center = MockCenter()
+            let fireDate = NotificationManager(center: center)
+                .reschedule(interval: .fortyFive, now: now, snapshot: snapshot)
+
+            XCTAssertEqual(fireDate, now.addingTimeInterval(75 * 60))
+            XCTAssertEqual(center.addedRequests.count, 1)
+        }
+    }
+
+    func testReminderLandingInQuietHoursMovesToOneIntervalAfterTheyEnd() {
         let center = MockCenter()
-        let manager = NotificationManager(center: center)
-        let snapshot = SuppressionSnapshot(isAsleep: true)
+        let now = date(hour: 22, minute: 30)
 
-        XCTAssertTrue(manager.shouldSuppress(now: Date(), snapshot: snapshot))
-        XCTAssertNil(manager.reschedule(interval: .fortyFive, snapshot: snapshot))
-        XCTAssertTrue(center.addedRequests.isEmpty)
+        let fireDate = NotificationManager(center: center)
+            .reschedule(interval: .fortyFive, now: now, quietHours: .defaultHours, calendar: calendar)
+
+        let expected = date(day: 2, hour: 8, minute: 45)
+        XCTAssertEqual(fireDate, expected)
+        let trigger = center.addedRequests.first?.trigger as? UNTimeIntervalNotificationTrigger
+        XCTAssertEqual(trigger?.timeInterval, expected.timeIntervalSince(now))
     }
 
-    func testSuppressesDuringWorkout() {
-        let center = MockCenter()
-        let manager = NotificationManager(center: center)
-        let snapshot = SuppressionSnapshot(isInWorkout: true)
-
-        XCTAssertTrue(manager.shouldSuppress(now: Date(), snapshot: snapshot))
-        XCTAssertNil(manager.reschedule(interval: .fortyFive, snapshot: snapshot))
-        XCTAssertTrue(center.addedRequests.isEmpty)
+    func testQuietHoursWrapPastMidnight() {
+        let quiet = QuietHours.defaultHours
+        XCTAssertFalse(quiet.contains(date(hour: 21, minute: 59), calendar: calendar))
+        XCTAssertTrue(quiet.contains(date(hour: 22), calendar: calendar))
+        XCTAssertTrue(quiet.contains(date(hour: 3), calendar: calendar))
+        XCTAssertFalse(quiet.contains(date(hour: 8), calendar: calendar))
+        XCTAssertFalse(QuietHours.disabled.contains(date(hour: 3), calendar: calendar))
     }
 
-    func testSuppressesWhileLikelyDriving() {
-        let center = MockCenter()
-        let manager = NotificationManager(center: center)
-        let snapshot = SuppressionSnapshot(isLikelyDriving: true)
-
-        XCTAssertTrue(manager.shouldSuppress(now: Date(), snapshot: snapshot))
-        XCTAssertNil(manager.reschedule(interval: .fortyFive, snapshot: snapshot))
-        XCTAssertTrue(center.addedRequests.isEmpty)
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
     }
 
-    func testSuppressesWhileOffWrist() {
-        let center = MockCenter()
-        let manager = NotificationManager(center: center)
-        let snapshot = SuppressionSnapshot(isOffWrist: true)
-
-        XCTAssertTrue(manager.shouldSuppress(now: Date(), snapshot: snapshot))
-        XCTAssertNil(manager.reschedule(interval: .fortyFive, snapshot: snapshot))
-        XCTAssertTrue(center.addedRequests.isEmpty)
-    }
-
-    func testOffWristDefaultsToFalseSoAnAllClearSnapshotStillSchedules() {
-        let center = MockCenter()
-        let manager = NotificationManager(center: center)
-        let snapshot = SuppressionSnapshot()
-
-        XCTAssertFalse(snapshot.isOffWrist)
-        XCTAssertFalse(manager.shouldSuppress(now: Date(), snapshot: snapshot))
-        XCTAssertNotNil(manager.reschedule(interval: .fortyFive, snapshot: snapshot))
-        XCTAssertEqual(center.addedRequests.count, 1)
-    }
-
-    func testSuppressesWithinRepeatWindowAfterAFiredReminder() {
-        let now = Date()
-        let center = MockCenter()
-        let manager = NotificationManager(center: center, lastFiredAt: now.addingTimeInterval(-10 * 60))
-
-        XCTAssertTrue(manager.shouldSuppress(now: now, snapshot: SuppressionSnapshot()))
-        XCTAssertNil(manager.reschedule(interval: .fortyFive, now: now))
-        XCTAssertTrue(center.addedRequests.isEmpty)
-    }
-
-    func testDoesNotSuppressOnceRepeatWindowHasElapsed() {
-        let now = Date()
-        let manager = NotificationManager(center: MockCenter(), lastFiredAt: now.addingTimeInterval(-31 * 60))
-
-        XCTAssertFalse(manager.shouldSuppress(now: now, snapshot: SuppressionSnapshot()))
-        XCTAssertNotNil(manager.reschedule(interval: .fortyFive, now: now))
-    }
-
-    func testRecordFiredUpdatesTheRepeatWindowBaseline() {
-        let now = Date()
-        let manager = NotificationManager(center: MockCenter())
-
-        manager.recordFired(at: now)
-
-        XCTAssertTrue(manager.shouldSuppress(now: now.addingTimeInterval(5 * 60), snapshot: SuppressionSnapshot()))
-        XCTAssertFalse(manager.shouldSuppress(now: now.addingTimeInterval(31 * 60), snapshot: SuppressionSnapshot()))
+    private func date(day: Int = 1, hour: Int, minute: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 3, day: day, hour: hour, minute: minute))!
     }
 }

@@ -8,6 +8,9 @@ public final class SettingsStore: @unchecked Sendable {
     private let defaults: UserDefaults
     private static let standingGoalKey = "sitless.settings.standingGoalDuration"
     private static let reminderIntervalKey = "sitless.settings.reminderInterval"
+    private static let quietEnabledKey = "sitless.settings.quietHoursEnabled"
+    private static let quietStartKey = "sitless.settings.quietHoursStart"
+    private static let quietEndKey = "sitless.settings.quietHoursEnd"
     /// Pre-rename keys, read once per store so an install whose data container survived the
     /// StandLess → Sitless rename keeps the user's saved choices instead of silently reverting
     /// to the defaults.
@@ -20,10 +23,10 @@ public final class SettingsStore: @unchecked Sendable {
     /// goal-setting UI, it only ever receives (R34).
     public var onStandingGoalChanged: (@Sendable (StandingGoal) -> Void)?
 
-    /// Invoked whenever `reminderInterval` is set to a new value. The iPhone target wires this to
+    /// Invoked whenever `reminderInterval` or `quietHours` is set to a new value. The iPhone target wires this to
     /// immediately reschedule (or cancel) the pending inactivity notification, rather than
     /// waiting for the next detected movement (Phase 5).
-    public var onReminderIntervalChanged: (@Sendable (ReminderInterval) -> Void)?
+    public var onReminderSettingsChanged: (@Sendable () -> Void)?
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -70,7 +73,24 @@ public final class SettingsStore: @unchecked Sendable {
         }
         set {
             defaults.set(newValue.rawValue, forKey: Self.reminderIntervalKey)
-            onReminderIntervalChanged?(newValue)
+            onReminderSettingsChanged?()
+        }
+    }
+
+    public var quietHours: QuietHours {
+        get {
+            let fallback = QuietHours.defaultHours
+            return QuietHours(
+                isEnabled: defaults.object(forKey: Self.quietEnabledKey) as? Bool ?? fallback.isEnabled,
+                startMinute: defaults.object(forKey: Self.quietStartKey) as? Int ?? fallback.startMinute,
+                endMinute: defaults.object(forKey: Self.quietEndKey) as? Int ?? fallback.endMinute
+            )
+        }
+        set {
+            defaults.set(newValue.isEnabled, forKey: Self.quietEnabledKey)
+            defaults.set(newValue.startMinute, forKey: Self.quietStartKey)
+            defaults.set(newValue.endMinute, forKey: Self.quietEndKey)
+            onReminderSettingsChanged?()
         }
     }
 }

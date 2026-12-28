@@ -17,10 +17,8 @@ struct SitlessApp: App {
         let motionManager = motionManager
         let notificationManager = notificationManager
 
-        // Records every actual delivery of the reminder notification so NotificationManager's
-        // repeat-window suppression (R32) has a real lastFiredAt to compare against — without
-        // this, recordFired(at:) is never called and that safeguard can never engage.
-        let notificationDelegate = ReminderNotificationDelegate(notificationManager: notificationManager)
+        // Shows the reminder as a banner when the app is in the foreground.
+        let notificationDelegate = ReminderNotificationDelegate()
         UNUserNotificationCenter.current().delegate = notificationDelegate
         self.notificationDelegate = notificationDelegate
 
@@ -32,9 +30,9 @@ struct SitlessApp: App {
         self.connectivity = connectivity
 
         // The optional inactivity reminder (R31-R32): every time HealthKit reports new standing
-        // activity, or the reminder setting itself changes, reschedule the single pending
+        // activity, or a reminder setting changes, reschedule the single pending
         // notification against a freshly-built suppression snapshot.
-        settingsStore.onReminderIntervalChanged = { [healthData, motionManager, notificationManager] _ in
+        settingsStore.onReminderSettingsChanged = { [healthData, motionManager, notificationManager] in
             Task {
                 await Self.rescheduleReminder(
                     healthData: healthData, settingsStore: settingsStore,
@@ -46,12 +44,10 @@ struct SitlessApp: App {
         motionManager.startUpdates { _ in }
 
         healthData.observeChanges { [healthData, settingsStore, motionManager, notificationManager] in
-            Task {
-                await Self.rescheduleReminder(
-                    healthData: healthData, settingsStore: settingsStore,
-                    motionManager: motionManager, notificationManager: notificationManager
-                )
-            }
+            await Self.rescheduleReminder(
+                healthData: healthData, settingsStore: settingsStore,
+                motionManager: motionManager, notificationManager: notificationManager
+            )
         }
 
         Task {
@@ -65,15 +61,15 @@ struct SitlessApp: App {
         }
     }
 
-    /// Live off-wrist threshold (R53): the reminder is suppressed when the most recent heart-rate
+    /// Live off-wrist threshold (R53): the reminder is delayed when the most recent heart-rate
     /// sample the phone holds is older than this, which is the best available evidence that the
     /// watch is not on the wrist right now. Deliberately longer than the retrospective
     /// `HealthKitManager.offWristHeartRateGap` used when building the daily summary: that one runs
     /// over data that has already settled, while this one runs against whatever has reached the
     /// phone so far, and Watch-to-iPhone HealthKit sync latency can leave recent samples absent for
-    /// many minutes while the watch is still being worn. Erring short would swallow reminders the
+    /// many minutes while the watch is still being worn. Erring short would delay reminders the
     /// user should have received; erring long only delays the point at which an off-wrist stretch
-    /// starts suppressing, and a skipped reminder is the preferred failure over a spurious one.
+    /// starts delaying reminders, and a late reminder is the preferred failure over a spurious one.
     private static let liveOffWristHeartRateGap: TimeInterval = 45 * 60
 
     /// How far back the live off-wrist check looks for a heart-rate sample. Wide enough to cover a
@@ -118,7 +114,9 @@ struct SitlessApp: App {
             isLikelyDriving: isLikelyDriving,
             isOffWrist: isOffWrist
         )
-        notificationManager.reschedule(interval: interval, now: now, snapshot: snapshot)
+        notificationManager.reschedule(
+            interval: interval, now: now, snapshot: snapshot, quietHours: settingsStore.quietHours
+        )
     }
 }
 
@@ -159,38 +157,13 @@ private struct RootTabView: View {
     }
 }
 
-/// Forwards actual notification deliveries back to `NotificationManager.recordFired(at:)` so the
-/// R32 repeat-window safeguard has a real baseline. Covers the two cases the OS gives apps a hook
-/// for — foreground delivery (`willPresent`) and the user later tapping it (`didReceive`); a
-/// notification delivered while the app is suspended in the background has no delegate callback at
-/// all, which is the same best-effort limitation already documented in README.md.
+/// Without a delegate, iOS shows no banner for a notification that fires while the app is open.
 final class ReminderNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
-    private let notificationManager: NotificationManager
-
-    init(notificationManager: NotificationManager) {
-        self.notificationManager = notificationManager
-    }
-
-    private func recordIfReminder(_ notification: UNNotification) {
-        guard notification.request.identifier == NotificationManager.requestIdentifier else { return }
-        notificationManager.recordFired(at: Date())
-    }
-
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        recordIfReminder(notification)
         completionHandler([.banner, .sound])
-    }
-
-    func userNotificationCenter(
-        _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse,
-        withCompletionHandler completionHandler: @escaping () -> Void
-    ) {
-        recordIfReminder(response.notification)
-        completionHandler()
     }
 }
