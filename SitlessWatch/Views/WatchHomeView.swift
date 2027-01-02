@@ -4,7 +4,8 @@ import WidgetKit
 
 /// One number: how long you've been sitting.
 struct WatchHomeView: View {
-    static let accent = Color(red: 0.114, green: 0.529, blue: 0.471) // #1D8778, the icon's color
+    /// Amber means sitting, as in the iPhone's timeline. Green is for being on your feet.
+    static let sittingColor = Color(red: 0.788, green: 0.604, blue: 0.294) // #C99A4B
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: WatchHomeViewModel
@@ -53,7 +54,7 @@ struct WatchHomeView: View {
                         .minimumScaleFactor(0.5)
                     Text("Sitting")
                         .font(.headline)
-                        .foregroundStyle(Self.accent)
+                        .foregroundStyle(Self.sittingColor)
                 }
                 .padding(.horizontal, 8)
                 .accessibilityElement(children: .ignore)
