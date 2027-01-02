@@ -1,8 +1,17 @@
 # Sitless
 
-Sitless helps you see how much of your day you spend standing versus inactive, using data your
-Apple Watch already measures in Apple Health. There's no account, no cloud backend, and no
-analytics — everything runs on your iPhone and Apple Watch, reading directly from Apple Health.
+Sitless shows one number: how long you've been sitting. It's on your watch face, in the Watch app
+and on your iPhone, and it reminds you to get up after the time you choose. There's no account, no
+cloud backend, and no analytics — everything runs on your iPhone and Apple Watch, reading directly
+from Apple Health.
+
+The number counts from the latest of: your last stand, the end of your last sleep, and the last time
+you put your watch back on after 45 minutes or more. It is an estimate: Apple Health records
+standing, not sitting.
+
+To add it to your watch face, touch and hold the face, tap Edit, go to Complications, and choose
+Sitless. watchOS limits how often a complication may reload, so after you stand up it can show the
+old count for 15 minutes or more. Opening the Watch app updates it.
 
 ## Requirements
 
@@ -17,7 +26,7 @@ analytics — everything runs on your iPhone and Apple Watch, reading directly f
 1. Open `Sitless.xcodeproj` in Xcode.
 2. Set your development team. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig`
    and replace `<YOUR_TEAM_ID>` with your own Apple Developer team ID (your Personal Team is
-   enough). All three targets inherit it automatically — there is no need to open **Signing &
+   enough). All targets inherit it automatically — there is no need to open **Signing &
    Capabilities**, and you should avoid touching the team dropdown there, because doing so writes
    your team ID into the shared project file. `Config/Local.xcconfig` is git-ignored, so your
    choice stays on your machine. The file is only needed for device builds; simulator builds and
@@ -69,9 +78,7 @@ xcodebuild test -scheme Sitless -destination "platform=iOS Simulator,name=iPhone
 - No account, no cloud backend, no third-party analytics, no advertising.
 - Standing, activity, sleep, and motion data are read directly from Apple Health and Core Motion
   on-device and are never uploaded anywhere.
-- The only data that ever leaves your iPhone is your Standing Goal, pushed to your paired Apple
-  Watch over WatchConnectivity so the two devices agree on your target — nothing else is
-  exchanged between them, and neither device talks to a server.
+- The iPhone and Watch apps exchange no data with each other. Each reads Apple Health on its own.
 
 ## Off-wrist time — how it's inferred
 
@@ -79,9 +86,7 @@ A gap in the data doesn't always mean you were sitting still: your watch may sim
 the charger, in the shower, or left on a nightstand. Sitless infers those stretches from gaps
 between consecutive heart-rate samples — the one signal an Apple Watch records continuously while
 it's worn and stops recording entirely when it comes off — and shows them on the timeline as
-Unknown rather than counting them as estimated sitting time. Time the app couldn't measure is
-therefore left out of your standing percentage instead of dragging it down, and a day with enough
-unmeasured time shows the "Partial data today" badge.
+"Asleep or unknown" rather than counting them as estimated sitting time.
 
 This is best-effort, and deliberately conservative in one direction:
 
@@ -98,10 +103,10 @@ This is best-effort, and deliberately conservative in one direction:
 
 ## Inactivity reminders — known limitation
 
-Sitless can remind you to change position after a period of inactivity (Settings → Inactivity
-reminder). It's implemented as a single rescheduling local notification: every time HealthKit
-reports new standing activity, Sitless cancels the pending reminder and schedules a new one
-`interval` minutes out. If you're currently asleep, in a workout, likely driving, or your watch
+Sitless can remind you to stand up after a period of sitting (Settings → Inactivity reminder). It's
+implemented as a single rescheduling local notification: every time HealthKit reports new standing
+activity, Sitless cancels the pending reminder and schedules a new one `interval` minutes after you
+sat down. If you're currently asleep, in a workout, likely driving, or your watch
 isn't on your wrist (inferred from heart-rate recency, using a more generous silence threshold
 than the one above, because data reaching the iPhone from the watch can lag by minutes), the
 reminder is delayed by a further 30 minutes. One that would land in quiet hours (22:00–08:00 by

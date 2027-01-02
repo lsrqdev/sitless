@@ -50,8 +50,8 @@ public struct SuppressionSnapshot: Sendable {
 /// Conditions are evaluated when this is called, not when the notification is about to fire —
 /// iOS/watchOS give apps no supported way to re-check in the final seconds (see README).
 ///
-/// Two delivered reminders are always at least one interval apart (30 minutes or more), because
-/// each new one is scheduled a full interval after `now`.
+/// Fire dates count from when the person sat down, not from when this is called, so opening the app
+/// or changing a setting never pushes a reminder back.
 public final class NotificationManager: @unchecked Sendable {
     public static let requestIdentifier = "sitless.inactivity"
     /// Pre-rename identifier, cancel-only: a reminder scheduled before the StandLess → Sitless
@@ -67,13 +67,16 @@ public final class NotificationManager: @unchecked Sendable {
         self.center = center
     }
 
-    /// Cancels any pending reminder and, unless `interval` is `.off`, schedules a new one.
+    /// Cancels any pending reminder and, unless `interval` is `.off`, schedules a new one at the
+    /// next whole multiple of `interval` after `sittingSince`. Without a known start it counts
+    /// from `now`.
     /// A reminder that would land in quiet hours moves to one interval after they end.
     /// Returns the scheduled fire date, or `nil` if reminders are off.
     @discardableResult
     public func reschedule(
         interval: ReminderInterval,
         now: Date = Date(),
+        sittingSince: Date? = nil,
         snapshot: SuppressionSnapshot = SuppressionSnapshot(),
         quietHours: QuietHours = .disabled,
         calendar: Calendar = .current
@@ -82,18 +85,26 @@ public final class NotificationManager: @unchecked Sendable {
 
         guard let seconds = interval.duration else { return nil }
 
-        var fireDate = now.addingTimeInterval(seconds)
+        let start = min(sittingSince ?? now, now)
+        let intervalsPassed = (now.timeIntervalSince(start) / seconds).rounded(.down)
+        var fireDate = start.addingTimeInterval((intervalsPassed + 1) * seconds)
+        // Only claim a duration when nothing else explains the time without standing.
+        var knowsDuration = sittingSince != nil
         if snapshot.isSuppressing {
+            knowsDuration = false
             fireDate += Self.suppressedDeferral
         }
         if quietHours.contains(fireDate, calendar: calendar),
            let quietEnd = quietHours.nextEnd(after: fireDate, calendar: calendar) {
+            knowsDuration = false
             fireDate = quietEnd.addingTimeInterval(seconds)
         }
 
         let content = UNMutableNotificationContent()
-        content.title = "Time for a change of position?"
-        content.body = "You've been inactive for a while. A few minutes standing or walking may be useful."
+        content.title = "Stand up."
+        content.body = knowsDuration
+            ? "You've been sitting for \(Int((fireDate.timeIntervalSince(start) / 60).rounded())) minutes."
+            : "Take a few minutes on your feet."
         content.sound = .default
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: fireDate.timeIntervalSince(now), repeats: false)

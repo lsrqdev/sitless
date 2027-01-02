@@ -98,6 +98,36 @@ final class NotificationManagerTests: XCTestCase {
         XCTAssertEqual(trigger?.timeInterval, expected.timeIntervalSince(now))
     }
 
+    func testCountsFromSittingDownNoMatterWhenItIsRescheduled() {
+        let sittingSince = date(hour: 12)
+        let center = MockCenter()
+        let manager = NotificationManager(center: center)
+
+        for minute in [0, 10, 44] {
+            let fireDate = manager.reschedule(
+                interval: .fortyFive, now: date(hour: 12, minute: minute), sittingSince: sittingSince
+            )
+            XCTAssertEqual(fireDate, date(hour: 12, minute: 45))
+        }
+        XCTAssertEqual(center.addedRequests.last?.content.body, "You've been sitting for 45 minutes.")
+    }
+
+    func testAnOverdueReminderMovesToTheNextInterval() {
+        let fireDate = NotificationManager(center: MockCenter()).reschedule(
+            interval: .fortyFive, now: date(hour: 12, minute: 50), sittingSince: date(hour: 12)
+        )
+        XCTAssertEqual(fireDate, date(hour: 13, minute: 30))
+    }
+
+    func testClaimsNoDurationWhenTheReminderWasDelayed() {
+        let center = MockCenter()
+        NotificationManager(center: center).reschedule(
+            interval: .fortyFive, now: date(hour: 12), sittingSince: date(hour: 12),
+            snapshot: SuppressionSnapshot(isLikelyDriving: true)
+        )
+        XCTAssertEqual(center.addedRequests.last?.content.body, "Take a few minutes on your feet.")
+    }
+
     func testQuietHoursWrapPastMidnight() {
         let quiet = QuietHours.defaultHours
         XCTAssertFalse(quiet.contains(date(hour: 21, minute: 59), calendar: calendar))

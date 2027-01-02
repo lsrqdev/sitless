@@ -4,6 +4,7 @@ import SitlessKit
 /// The full grouped Settings list (R30): standing goal, inactivity reminder, Apple Health
 /// connection status, and About — no account, profile, or social settings.
 struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
     @Bindable private var viewModel: SettingsViewModel
 
     init(viewModel: SettingsViewModel) {
@@ -67,6 +68,11 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
             .task { await viewModel.loadHealthConnection() }
         }
     }

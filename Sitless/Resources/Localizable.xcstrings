@@ -1,46 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "From" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From"
-          }
-        }
-      }
-    },
-    "No inactivity reminders during these hours." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No inactivity reminders during these hours."
-          }
-        }
-      }
-    },
-    "Quiet hours" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quiet hours"
-          }
-        }
-      }
-    },
-    "To" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To"
-          }
-        }
-      }
-    },
     "%.1f %@" : {
       "localizations" : {
         "en" : {
@@ -71,26 +31,6 @@
         }
       }
     },
-    "%@ average" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ average"
-          }
-        }
-      }
-    },
-    "%@ standing today" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ standing today"
-          }
-        }
-      }
-    },
     "%@ – %@" : {
       "localizations" : {
         "en" : {
@@ -101,52 +41,12 @@
         }
       }
     },
-    "%@/day" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@/day"
-          }
-        }
-      }
-    },
-    "%@: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@"
-          }
-        }
-      }
-    },
     "%lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld"
-          }
-        }
-      }
-    },
-    "%lld%%" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld%%"
-          }
-        }
-      }
-    },
-    "*Sedentary time is estimated from available activity data." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "*Sedentary time is estimated from available activity data."
           }
         }
       }
@@ -202,6 +102,16 @@
         }
       }
     },
+    "Asleep or unknown" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asleep or unknown"
+          }
+        }
+      }
+    },
     "Connect Apple Health" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -233,34 +143,22 @@
         }
       }
     },
-    "Couldn't load trends. Try again shortly." : {
-      "extractionState" : "manual",
+    "Couldn't read Apple Health." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't load trends. Try again shortly."
+            "value" : "Couldn't read Apple Health."
           }
         }
       }
     },
-    "Couldn't load your standing time. Try again shortly." : {
-      "extractionState" : "manual",
+    "Couldn't read Apple Health. Try again shortly." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't load your standing time. Try again shortly."
-          }
-        }
-      }
-    },
-    "Day" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Day"
+            "value" : "Couldn't read Apple Health. Try again shortly."
           }
         }
       }
@@ -285,12 +183,12 @@
         }
       }
     },
-    "ESTIMATED SEDENTARY TIME" : {
+    "Done" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ESTIMATED SEDENTARY TIME"
+            "value" : "Done"
           }
         }
       }
@@ -305,22 +203,12 @@
         }
       }
     },
-    "Goal" : {
+    "From" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal"
-          }
-        }
-      }
-    },
-    "Goal %@, %lld percent complete" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goal %@, %lld percent complete"
+            "value" : "From"
           }
         }
       }
@@ -356,22 +244,22 @@
         }
       }
     },
-    "Large stretches of today have insufficient data to classify, so they're shown as Unknown rather than guessed." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Large stretches of today have insufficient data to classify, so they're shown as Unknown rather than guessed."
-          }
-        }
-      }
-    },
     "Motion access" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Motion access"
+          }
+        }
+      }
+    },
+    "No inactivity reminders during these hours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No inactivity reminders during these hours."
           }
         }
       }
@@ -396,22 +284,12 @@
         }
       }
     },
-    "Partial data today" : {
+    "On your feet" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partial data today"
-          }
-        }
-      }
-    },
-    "Period" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Period"
+            "value" : "On your feet"
           }
         }
       }
@@ -426,6 +304,16 @@
         }
       }
     },
+    "Quiet hours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quiet hours"
+          }
+        }
+      }
+    },
     "Refresh" : {
       "localizations" : {
         "en" : {
@@ -436,64 +324,12 @@
         }
       }
     },
-    "STANDING" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "STANDING"
-          }
-        }
-      }
-    },
-    "Sedentary est." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sedentary est."
-          }
-        }
-      }
-    },
-    "Sedentary estimate based on available data. Wear your Apple Watch to improve accuracy." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sedentary estimate based on available data. Wear your Apple Watch to improve accuracy."
-          }
-        }
-      }
-    },
-    "Sedentary*" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sedentary*"
-          }
-        }
-      }
-    },
     "Settings" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
-          }
-        }
-      }
-    },
-    "Shown only on days with enough data to estimate reliably." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shown only on days with enough data to estimate reliably."
           }
         }
       }
@@ -518,17 +354,6 @@
         }
       }
     },
-    "Sitless helps you understand how much of your day you spend standing." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sitless helps you understand how much of your day you spend standing."
-          }
-        }
-      }
-    },
     "Sitless reads standing, activity, and sleep data from Apple Health to build your daily picture. Motion access lets the inactivity reminder stay quiet while you're driving. Nothing leaves your device." : {
       "localizations" : {
         "en" : {
@@ -549,13 +374,22 @@
         }
       }
     },
-    "Sitless turns that information into simple daily and weekly trends." : {
-      "extractionState" : "manual",
+    "Sitting" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sitless turns that information into simple daily and weekly trends."
+            "value" : "Sitting"
+          }
+        }
+      }
+    },
+    "Sitting for %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitting for %@"
           }
         }
       }
@@ -571,13 +405,12 @@
         }
       }
     },
-    "Spend less time sitting." : {
-      "extractionState" : "manual",
+    "Stand up for a minute. Sitless starts counting after that." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spend less time sitting."
+            "value" : "Stand up for a minute. Sitless starts counting after that."
           }
         }
       }
@@ -622,22 +455,12 @@
         }
       }
     },
-    "TODAY" : {
+    "To" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TODAY"
-          }
-        }
-      }
-    },
-    "TODAY'S TIMELINE" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TODAY'S TIMELINE"
+            "value" : "To"
           }
         }
       }
@@ -648,36 +471,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
-          }
-        }
-      }
-    },
-    "Trending down" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trending down"
-          }
-        }
-      }
-    },
-    "Trending up" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trending up"
-          }
-        }
-      }
-    },
-    "Trends" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trends"
           }
         }
       }
@@ -713,23 +506,32 @@
         }
       }
     },
-    "Wear your Apple Watch normally and check again later. If nothing appears, check that Sitless is allowed to read your standing time in the Health app, under Sharing." : {
+    "Waiting for your watch to read your pulse." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wear your Apple Watch normally and check again later. If nothing appears, check that Sitless is allowed to read your standing time in the Health app, under Sharing."
+            "value" : "Waiting for your watch to read your pulse."
           }
         }
       }
     },
-    "Your Apple Watch already measures standing activity." : {
-      "extractionState" : "manual",
+    "Watch not worn" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Apple Watch already measures standing activity."
+            "value" : "Watch not worn"
+          }
+        }
+      }
+    },
+    "Wear your Apple Watch and stand up for a minute. If nothing appears, check that Sitless can read your standing time in the Health app, under Sharing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear your Apple Watch and stand up for a minute. If nothing appears, check that Sitless can read your standing time in the Health app, under Sharing."
           }
         }
       }
@@ -741,16 +543,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your health data stays private — on your device and inside Apple Health."
-          }
-        }
-      }
-    },
-    "of tracked awake time" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "of tracked awake time"
           }
         }
       }

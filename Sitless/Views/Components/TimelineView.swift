@@ -1,23 +1,18 @@
 import SwiftUI
 import SitlessKit
 
-/// The 5-color activity language used across the Today timeline and metric row, matching the
-/// approved mockup tokens (standing #14B8B3, active #34C759, sedentary #C99A4B, unknown #D8D8DD,
-/// sleep #6D6FC7).
+/// Three colors: on your feet, sitting, and everything that is neither. The finer states stay in
+/// the data and in VoiceOver labels.
 enum ActivityColor {
-    static let standing = MinimalHealthAccessView.standingAccent
-    static let active = Color(red: 0.204, green: 0.780, blue: 0.349)
-    static let sedentary = Color(red: 0.788, green: 0.604, blue: 0.294)
-    static let unknown = Color(red: 0.847, green: 0.847, blue: 0.867)
-    static let sleep = Color(red: 0.427, green: 0.435, blue: 0.780)
+    static let onFeet = MinimalHealthAccessView.standingAccent
+    static let sitting = Color(red: 0.788, green: 0.604, blue: 0.294)
+    static let other = Color(red: 0.847, green: 0.847, blue: 0.867)
 
     static func color(for state: ActivityState) -> Color {
         switch state {
-        case .standing: return standing
-        case .active: return active
-        case .sedentary: return sedentary
-        case .unknown: return unknown
-        case .sleep: return sleep
+        case .standing, .active: return onFeet
+        case .sedentary: return sitting
+        case .sleep, .unknown: return other
         }
     }
 
@@ -25,7 +20,7 @@ enum ActivityColor {
         switch state {
         case .standing: return "Standing"
         case .active: return "Active"
-        case .sedentary: return "Sedentary estimate"
+        case .sedentary: return "Sitting"
         case .unknown: return "Unknown"
         case .sleep: return "Sleep"
         }
@@ -46,9 +41,8 @@ struct TimelineView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("TODAY'S TIMELINE")
-                .font(.system(size: 11, weight: .bold))
-                .tracking(0.8)
+            Text("Today")
+                .font(.caption)
                 .foregroundStyle(.secondary)
 
             GeometryReader { geo in
@@ -92,11 +86,9 @@ struct TimelineView: View {
 
     private var legend: some View {
         HStack(spacing: 14) {
-            legendItem(color: ActivityColor.standing, label: "Standing")
-            legendItem(color: ActivityColor.active, label: "Active")
-            legendItem(color: ActivityColor.sedentary, label: "Sedentary est.")
-            legendItem(color: ActivityColor.unknown, label: "Unknown")
-            legendItem(color: ActivityColor.sleep, label: "Sleep")
+            legendItem(color: ActivityColor.onFeet, label: "On your feet")
+            legendItem(color: ActivityColor.sitting, label: "Sitting")
+            legendItem(color: ActivityColor.other, label: "Asleep or unknown")
         }
         .font(.system(size: 11))
         .foregroundStyle(.secondary)

@@ -3,7 +3,7 @@ import SwiftUI
 /// Single explanation screen shown before the HealthKit prompt (satisfies R2 for this phase;
 /// superseded by the full 3-screen onboarding in Phase 3).
 struct MinimalHealthAccessView: View {
-    static let standingAccent = Color(red: 0.078, green: 0.722, blue: 0.702) // #14B8B3
+    static let standingAccent = Color(red: 0.114, green: 0.529, blue: 0.471) // #1D8778, the icon's color
 
     let onContinue: () -> Void
 

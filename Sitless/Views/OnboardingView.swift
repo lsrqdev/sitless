@@ -14,13 +14,13 @@ struct OnboardingView: View {
     private static let pages: [Page] = [
         Page(
             systemImage: "arrow.up.and.person.rectangle.portrait",
-            title: "Spend less time sitting.",
-            subtitle: "Sitless helps you understand how much of your day you spend standing."
+            title: "How long have you been sitting?",
+            subtitle: "Sitless shows one number: the time since you were last on your feet."
         ),
         Page(
             systemImage: "applewatch",
-            title: "Your Apple Watch already measures standing activity.",
-            subtitle: "Sitless turns that information into simple daily and weekly trends."
+            title: "You choose when to get up.",
+            subtitle: "Pick 30, 45, 60 or 90 minutes. Your iPhone and Apple Watch remind you."
         ),
         Page(
             systemImage: "heart.text.square",

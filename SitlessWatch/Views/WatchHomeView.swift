@@ -1,11 +1,12 @@
 import SwiftUI
 import SitlessKit
+import WidgetKit
 
-/// The Watch's single primary scrollable screen — standing time, goal progress, comparison,
-/// last-stand context, and Stand Hours, all on one view with no nested navigation (R34).
+/// One number: how long you've been sitting.
 struct WatchHomeView: View {
-    static let standingAccent = Color(red: 0.078, green: 0.722, blue: 0.702) // #14B8B3
+    static let accent = Color(red: 0.114, green: 0.529, blue: 0.471) // #1D8778, the icon's color
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: WatchHomeViewModel
 
     init(viewModel: WatchHomeViewModel) {
@@ -14,7 +15,18 @@ struct WatchHomeView: View {
 
     var body: some View {
         content
-            .task { await viewModel.start() }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .task(id: scenePhase) {
+                guard scenePhase == .active else { return }
+                await viewModel.start()
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(60))
+                    if !Task.isCancelled { await viewModel.refresh() }
+                }
+            }
+            .onChange(of: viewModel.state) {
+                WidgetCenter.shared.reloadAllTimelines()
+            }
     }
 
     @ViewBuilder
@@ -22,146 +34,39 @@ struct WatchHomeView: View {
         switch viewModel.state {
         case .loading:
             ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .unavailable:
-            stateMessage("Health data isn't available on this device.")
-        case .noData:
-            stateMessage("No standing data yet. Wear your Apple Watch normally, or check Sitless in the Health app under Sharing.")
-        case .queryFailure:
-            stateMessage("Couldn't load your standing time.")
-        case .loaded:
-            loadedBody(isPartial: false)
-        case .partialData:
-            loadedBody(isPartial: true)
-        }
-    }
-
-    private func loadedBody(isPartial: Bool) -> some View {
-        ScrollView {
-            VStack(spacing: 4) {
-                Text("TODAY")
-                    .font(.system(size: 11, weight: .bold))
-                    .tracking(1.5)
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-
-                Text(Self.formatted(viewModel.standingDuration))
-                    .font(.system(size: 34, weight: .bold))
-                    .monospacedDigit()
-                    .accessibilityLabel("\(Self.formatted(viewModel.standingDuration)) standing today")
-
-                Text("Standing")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Self.standingAccent)
-                    .accessibilityHidden(true)
-
-                goalSection
-                    .padding(.top, 16)
-
-                if isPartial {
-                    Text("Partial data today")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 12)
-                } else if let comparisonText {
-                    Text(comparisonText)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Self.standingAccent)
-                        .padding(.top, 12)
+            message("Health data isn't available on this device.")
+        case .failed:
+            message("Couldn't read Apple Health.")
+        case .ready(.noData):
+            message("Stand up for a minute. Sitless starts counting after that.")
+        case .ready(.notWorn):
+            message("Waiting for your watch to read your pulse.")
+        case .ready(let status):
+            TimelineView(.everyMinute) { _ in
+                let text = status.text(at: Date())
+                VStack(spacing: 2) {
+                    Text(text)
+                        .font(.system(size: 64, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    Text("Sitting")
+                        .font(.headline)
+                        .foregroundStyle(Self.accent)
                 }
-
-                Divider()
-                    .padding(.vertical, 14)
-
-                VStack(spacing: 10) {
-                    miniRow(label: "Last stand", value: lastStandText)
-                    miniRow(label: "Stand hours", value: standHoursText)
-                }
+                .padding(.horizontal, 8)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Sitting for \(text)")
             }
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 8)
         }
     }
 
-    private var goalSection: some View {
-        VStack(spacing: 5) {
-            HStack {
-                Text("Goal")
-                Spacer()
-                Text(Self.formatted(viewModel.standingGoal))
-                    .fontWeight(.semibold)
-            }
-            .font(.system(size: 11))
-            .foregroundStyle(.secondary)
-
-            ProgressView(value: goalFraction)
-                .tint(Self.standingAccent)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Goal \(Self.formatted(viewModel.standingGoal)), \(Int(goalFraction * 100)) percent complete")
-    }
-
-    private func miniRow(label: String, value: String) -> some View {
-        HStack {
-            Text(label)
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-            Spacer()
-            Text(value)
-                .font(.system(size: 13, weight: .semibold))
-                .monospacedDigit()
-        }
-    }
-
-    private var goalFraction: Double {
-        guard viewModel.standingGoal > 0 else { return 0 }
-        return min(viewModel.standingDuration / viewModel.standingGoal, 1)
-    }
-
-    private var comparisonText: String? {
-        switch viewModel.comparison {
-        case .vsYesterday(let delta):
-            let sign = delta >= 0 ? "+" : "\u{2212}"
-            return "\(sign)\(Self.formatted(abs(delta))) vs yesterday"
-        case .vsSevenDayAverage(let deltaPercent):
-            let sign = deltaPercent >= 0 ? "+" : ""
-            return "\(sign)\(deltaPercent)% vs 7-day average"
-        case nil:
-            return nil
-        }
-    }
-
-    private var lastStandText: String {
-        guard let lastStandElapsed = viewModel.lastStandElapsed else { return "—" }
-        return Self.elapsedLabel(lastStandElapsed)
-    }
-
-    private var standHoursText: String {
-        guard let standHours = viewModel.standHours else { return "—" }
-        return "\(standHours) / \(WatchHomeViewModel.appleStandHoursGoal)"
-    }
-
-    private func stateMessage(_ text: String) -> some View {
+    private func message(_ text: LocalizedStringKey) -> some View {
         Text(text)
-            .font(.system(size: 14))
+            .font(.body)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .padding(12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    static func formatted(_ duration: TimeInterval) -> String {
-        let hours = Int(duration) / 3600
-        let minutes = (Int(duration) % 3600) / 60
-        return "\(hours)h \(minutes)m"
-    }
-
-    private static func elapsedLabel(_ interval: TimeInterval) -> String {
-        let minutes = max(0, Int(interval) / 60)
-        if minutes < 1 { return "Just now" }
-        if minutes < 60 { return "\(minutes) min ago" }
-        let hours = minutes / 60
-        let remainder = minutes % 60
-        return "\(hours)h \(remainder)m ago"
     }
 }

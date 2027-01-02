@@ -39,16 +39,6 @@ final class SettingsStoreTests: XCTestCase {
         }
     }
 
-    func testSettingStandingGoalInvokesOnStandingGoalChanged() {
-        let (store, _) = makeStore()
-        var received: StandingGoal?
-        store.onStandingGoalChanged = { received = $0 }
-
-        store.standingGoal = StandingGoal(duration: 4.5 * 3600)
-
-        XCTAssertEqual(received?.duration, 4.5 * 3600)
-    }
-
     func testValuesSavedUnderTheOldKeysAreMigratedOnFirstRead() {
         let (_, defaults) = makeStore()
         defaults.set(4 * 3600 as Double, forKey: legacyStandingGoalKey)
