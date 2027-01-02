@@ -66,7 +66,7 @@ struct SittingWidgetView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Sitting")
                     .font(.headline)
-                    .foregroundStyle(Color(red: 0.788, green: 0.604, blue: 0.294)) // #C99A4B
+                    .foregroundStyle(.secondary)
                     .widgetAccentable()
                 number(size: 34)
             }

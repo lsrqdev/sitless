@@ -1,8 +1,7 @@
 import SwiftUI
 import SitlessKit
 
-/// The 3-screen onboarding flow (R33), replacing Phase 1's single-screen
-/// `MinimalHealthAccessView`. HealthKit access is requested only after the third screen's
+/// The 3-screen onboarding flow (R33). HealthKit access is requested only after the third screen's
 /// explanation (R2) — never before.
 struct OnboardingView: View {
     private struct Page {
@@ -52,7 +51,7 @@ struct OnboardingView: View {
                 HStack(spacing: 6) {
                     ForEach(Self.pages.indices, id: \.self) { index in
                         Capsule()
-                            .fill(index == pageIndex ? MinimalHealthAccessView.standingAccent : Color(white: 0.85))
+                            .fill(index == pageIndex ? Palette.ink : Palette.faint)
                             .frame(width: index == pageIndex ? 16 : 6, height: 6)
                     }
                 }
@@ -60,10 +59,11 @@ struct OnboardingView: View {
 
                 Button(action: advance) {
                     Text(pageIndex == Self.pages.count - 1 ? "Allow Health Access" : "Continue")
+                        .foregroundStyle(Palette.onInk)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(MinimalHealthAccessView.standingAccent)
+                .tint(Palette.ink)
                 .disabled(viewModel.isRequestingAccess)
                 .padding(.horizontal, 28)
             }
@@ -76,7 +76,7 @@ struct OnboardingView: View {
             Spacer()
             Image(systemName: page.systemImage)
                 .font(.system(size: 44, weight: .light))
-                .foregroundStyle(MinimalHealthAccessView.standingAccent)
+                .foregroundStyle(Palette.ink)
                 .accessibilityHidden(true)
             Text(page.title)
                 .font(.title2.bold())

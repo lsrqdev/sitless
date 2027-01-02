@@ -19,7 +19,7 @@ struct GoalProgressView: View {
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
             ProgressView(value: fraction)
-                .tint(MinimalHealthAccessView.standingAccent)
+                .tint(Palette.ink)
         }
     }
 }

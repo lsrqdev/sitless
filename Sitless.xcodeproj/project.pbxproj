@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		000000000000000000000014 /* SitlessApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000A /* SitlessApp.swift */; };
-		000000000000000000000015 /* MinimalHealthAccessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000B /* MinimalHealthAccessView.swift */; };
+		000000000000000000000015 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000B /* Palette.swift */; };
 		000000000000000000000016 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000C /* TodayView.swift */; };
 		000000000000000000000017 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000D /* DiagnosticsView.swift */; };
 		000000000000000000000018 /* TodayViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000E /* TodayViewModel.swift */; };
@@ -87,7 +87,7 @@
 
 /* Begin PBXFileReference section */
 		00000000000000000000000A /* SitlessApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SitlessApp.swift; sourceTree = "<group>"; };
-		00000000000000000000000B /* MinimalHealthAccessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinimalHealthAccessView.swift; sourceTree = "<group>"; };
+		00000000000000000000000B /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		00000000000000000000000C /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		00000000000000000000000D /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
 		00000000000000000000000E /* TodayViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayViewModel.swift; sourceTree = "<group>"; };
@@ -210,7 +210,7 @@
 		000000000000000000000006 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				00000000000000000000000B /* MinimalHealthAccessView.swift */,
+				00000000000000000000000B /* Palette.swift */,
 				00000000000000000000000C /* TodayView.swift */,
 				000000000000000000000033 /* SettingsView.swift */,
 				000000000000000000000041 /* OnboardingView.swift */,
@@ -490,7 +490,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				000000000000000000000014 /* SitlessApp.swift in Sources */,
-				000000000000000000000015 /* MinimalHealthAccessView.swift in Sources */,
+				000000000000000000000015 /* Palette.swift in Sources */,
 				000000000000000000000016 /* TodayView.swift in Sources */,
 				000000000000000000000017 /* DiagnosticsView.swift in Sources */,
 				000000000000000000000018 /* TodayViewModel.swift in Sources */,

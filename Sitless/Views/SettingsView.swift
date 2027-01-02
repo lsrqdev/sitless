@@ -30,6 +30,7 @@ struct SettingsView: View {
 
                 Section {
                     Toggle("Quiet hours", isOn: $viewModel.quietHours.isEnabled)
+                        .tint(Palette.switchOn)
                     if viewModel.quietHours.isEnabled {
                         DatePicker("From", selection: timeOfDay($viewModel.quietHours.startMinute), displayedComponents: .hourAndMinute)
                         DatePicker("To", selection: timeOfDay($viewModel.quietHours.endMinute), displayedComponents: .hourAndMinute)
@@ -75,6 +76,7 @@ struct SettingsView: View {
             }
             .task { await viewModel.loadHealthConnection() }
         }
+        .tint(Palette.ink)
     }
 
     /// Presents minutes-after-midnight as the `Date` a `DatePicker` needs.
@@ -93,7 +95,7 @@ struct SettingsView: View {
 
     private func statusText(_ text: LocalizedStringKey, isConnected: Bool) -> some View {
         Text(text)
-            .foregroundStyle(isConnected ? MinimalHealthAccessView.standingAccent : .secondary)
+            .foregroundStyle(isConnected ? Palette.ink : .secondary)
             .fontWeight(isConnected ? .semibold : .regular)
     }
 }
@@ -135,7 +137,7 @@ private struct StandingGoalPicker: View {
                     Spacer()
                     if option == selectedDuration {
                         Image(systemName: "checkmark")
-                            .foregroundStyle(MinimalHealthAccessView.standingAccent)
+                            .foregroundStyle(Palette.ink)
                     }
                 }
             }
@@ -158,7 +160,7 @@ private struct ReminderIntervalPicker: View {
                     Spacer()
                     if option == selected {
                         Image(systemName: "checkmark")
-                            .foregroundStyle(MinimalHealthAccessView.standingAccent)
+                            .foregroundStyle(Palette.ink)
                     }
                 }
             }

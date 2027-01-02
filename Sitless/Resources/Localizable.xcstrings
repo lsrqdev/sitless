@@ -364,16 +364,6 @@
         }
       }
     },
-    "Sitless reads your standing time from Apple Health to show how much of today you spent standing versus sitting. Your health data always stays on this device." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sitless reads your standing time from Apple Health to show how much of today you spent standing versus sitting. Your health data always stays on this device."
-          }
-        }
-      }
-    },
     "Sitting" : {
       "localizations" : {
         "en" : {

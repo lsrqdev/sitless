@@ -91,7 +91,7 @@ struct TodayView: View {
                     .minimumScaleFactor(0.5)
                 Text(viewModel.status == .notWorn ? "Watch not worn" : "Sitting")
                     .font(.title3.weight(.semibold))
-                    .foregroundStyle(viewModel.status == .notWorn ? Color.secondary : ActivityColor.sittingText)
+                    .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(viewModel.status == .notWorn ? "Watch not worn" : "Sitting for \(text)")

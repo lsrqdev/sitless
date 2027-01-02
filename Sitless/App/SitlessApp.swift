@@ -56,6 +56,7 @@ struct SitlessApp: App {
                     motionManager: motionManager, notificationManager: notificationManager
                 )
             }
+            .tint(Palette.ink)
         }
     }
 

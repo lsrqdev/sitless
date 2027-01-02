@@ -1,14 +1,12 @@
 import SwiftUI
 import SitlessKit
 
-/// Three colors: on your feet, sitting, and everything that is neither. The finer states stay in
+/// Three shades: on your feet, sitting, and everything that is neither. The finer states stay in
 /// the data and in VoiceOver labels.
 enum ActivityColor {
-    static let onFeet = MinimalHealthAccessView.standingAccent
-    static let sitting = Color(red: 0.788, green: 0.604, blue: 0.294)
-    /// Darker shade of `sitting` for words: the bar color is too pale to read on white.
-    static let sittingText = Color(red: 0.580, green: 0.400, blue: 0.090) // #946617
-    static let other = Color(red: 0.847, green: 0.847, blue: 0.867)
+    static let onFeet = Palette.ink
+    static let sitting = Palette.mid
+    static let other = Palette.faint
 
     static func color(for state: ActivityState) -> Color {
         switch state {
